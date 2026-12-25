@@ -1,0 +1,10 @@
+face_env/
+__pycache__/
+*.pyc
+Data/
+Neha/
+today attendance/
+classifier/
+.env
+*.csv
+classifier.xml
