@@ -15,11 +15,9 @@ class Face_Recognition:
         self.root.title("Face Recognition System")
         self.predictions = deque(maxlen=15)
 
-        #===========Title==============
         title_lbl = Label(root, text="FACE RECOGNITION", font=("times new roman", 35, "bold"), bg="darkblue", fg="white")
         title_lbl.place(x=0, y=0, width=1530, height=70)
 
-        #===========Background Image==============
         img = Image.open(r"C:\Users\DELL\Desktop\Face recognition system\Collage_image\d048d6f3-3702-4ef1-a65b-a20f3a586cce.png")
         img = img.resize((1530, 700), Image.Resampling.LANCZOS)
         self.photoimg_top = ImageTk.PhotoImage(img)
@@ -29,7 +27,6 @@ class Face_Recognition:
 
         Button(f_lbl, text="Face Recognition", command=self.face_recog, cursor="hand2", font=("times new roman", 18, "bold"), bg="white", fg="darkblue").place(x=1071, y=510, width=220, height=40)
 
-    #===========Mark Attendance==============
     def mark_attendence(self, sid, reg_no, n, d):
         now = datetime.now()
         date = now.strftime("%d/%m/%Y")
@@ -56,7 +53,6 @@ class Face_Recognition:
         except PermissionError:
             messagebox.showerror("File Access Error", "Please close Neha.csv in Excel and try again.")
 
-    #===========Mark Absent==============
     def mark_absent(self, my_cursor):
         today = datetime.now().strftime("%d/%m/%Y")
 
@@ -89,46 +85,46 @@ class Face_Recognition:
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
-    #===========Face Recognition==============
     def face_recog(self):
+        conn = None
+        my_cursor = None
+        video_cap = None
+
         try:
-            conn = mysql.connector.connect(host="localhost", user="root", password="Irfan1122*", database="face_attendance")
+            conn = mysql.connector.connect(
+                host="localhost",
+                user=os.getenv("DB_USER"),
+                password=os.getenv("DB_PASSWORD"),
+                database="face_attendance"
+            )
             my_cursor = conn.cursor()
+
         except mysql.connector.Error as e:
             messagebox.showerror("Database Error", str(e))
+            if conn is not None:
+                conn.close()
             return
-
-        faceCascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-
-        if faceCascade.empty():
-            messagebox.showerror("Error", "Face cascade file not found!")
-            my_cursor.close()
-            conn.close()
-            return
-
-        clf = cv2.face.LBPHFaceRecognizer_create()
 
         try:
+            faceCascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+
+            if faceCascade.empty():
+                messagebox.showerror("Error", "Face cascade file not found!")
+                return
+
+            clf = cv2.face.LBPHFaceRecognizer_create()
             clf.read("classifier.xml")
-        except Exception as e:
-            messagebox.showerror("Error", str(e))
-            my_cursor.close()
-            conn.close()
-            return
 
-        video_cap = cv2.VideoCapture(0)
+            video_cap = cv2.VideoCapture(0)
 
-        if not video_cap.isOpened():
-            messagebox.showerror("Error", "Camera not found!")
-            my_cursor.close()
-            conn.close()
-            return
+            if not video_cap.isOpened():
+                messagebox.showerror("Error", "Camera not found!")
+                return
 
-        self.predictions.clear()
-        locked_student_id = None
-        missing_frames = 0
+            self.predictions.clear()
+            locked_student_id = None
+            missing_frames = 0
 
-        try:
             while True:
                 ret, img = video_cap.read()
                 if not ret:
@@ -143,7 +139,6 @@ class Face_Recognition:
                     face = gray[y:y+h, x:x+w]
                     face = cv2.resize(face, (200, 200))
 
-    #===========Identity Verification==============
                     if locked_student_id is None:
                         student_id, distance = clf.predict(face)
                         print("Predicted ID:", student_id, "Distance:", distance)
@@ -157,7 +152,6 @@ class Face_Recognition:
                             if count >= 12:
                                 locked_student_id = best_id
 
-    #===========Student Details==============
                     if locked_student_id is not None:
                         my_cursor.execute("SELECT roll_no, registration_no, name, department FROM student WHERE id=%s", (int(locked_student_id),))
                         result = my_cursor.fetchone()
@@ -176,7 +170,6 @@ class Face_Recognition:
                             locked_student_id = None
                             self.predictions.clear()
 
-    #===========Invalid Face==============
                     else:
                         if len(self.predictions) >= 15:
                             cv2.rectangle(img, (x, y), (x+w, y+h), (0, 0, 255), 3)
@@ -185,7 +178,6 @@ class Face_Recognition:
                             cv2.rectangle(img, (x, y), (x+w, y+h), (0, 165, 255), 3)
                             cv2.putText(img, "Checking Identity...", (x, y-10), cv2.FONT_HERSHEY_COMPLEX, 0.8, (0, 165, 255), 2)
 
-    #===========Multiple Faces==============
                 elif len(features) > 1:
                     self.predictions.clear()
                     locked_student_id = None
@@ -195,7 +187,6 @@ class Face_Recognition:
                     for (x, y, w, h) in features:
                         cv2.rectangle(img, (x, y), (x+w, y+h), (0, 0, 255), 2)
 
-    #===========No Face Detected==============
                 else:
                     missing_frames += 1
                     if missing_frames >= 30:
@@ -205,16 +196,21 @@ class Face_Recognition:
                 cv2.putText(img, "Press ENTER to Finish Attendance", (20, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
                 cv2.imshow("Welcome To Face Recognition", img)
 
-    #===========Finish Attendance==============
                 if cv2.waitKey(1) == 13:
                     self.mark_absent(my_cursor)
                     break
 
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
         finally:
-            video_cap.release()
+            if video_cap is not None:
+                video_cap.release()
             cv2.destroyAllWindows()
-            my_cursor.close()
-            conn.close()
+            if my_cursor is not None:
+                my_cursor.close()
+            if conn is not None:
+                conn.close()
 
 if __name__ == "__main__":
     root = Tk()

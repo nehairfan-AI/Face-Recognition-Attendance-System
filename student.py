@@ -338,8 +338,8 @@ class Student:
             try:
                 conn = mysql.connector.connect(
                     host="localhost",
-                    user="root",
-                    password="Irfan1122*",
+                    user=os.getenv("DB_USER"),
+                    password=os.getenv("DB_PASSWORD"),
                     database="face_attendance",
                     use_pure=True
                 )

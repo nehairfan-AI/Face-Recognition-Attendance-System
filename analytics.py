@@ -81,8 +81,8 @@ class Analytics:
             # Connect to MySQL
             conn = mysql.connector.connect(
                 host="localhost",
-                user="root",
-                password="Irfan1122*",
+                user=os.getenv("DB_USER"),
+                password=os.getenv("DB_PASSWORD"),
                 database="face_attendance"
             )
 
