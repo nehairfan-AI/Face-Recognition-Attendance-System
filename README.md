@@ -75,11 +75,21 @@ face_env\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Database Setup
+## Database Configuration
 
-- Install and configure MySQL.
-- Create the required database.
-- Configure the database connection settings according to your MySQL setup.
+1. Install and configure MySQL Server.
+2. Create a database named `face_attendance`.
+3. Set database credentials using environment variables.
+
+**Windows PowerShell:**
+
+```powershell
+$env:DB_USER="your_mysql_username"
+$env:DB_PASSWORD="your_mysql_password"
+```
+
+4. Make sure MySQL Server is running.
+5. Ensure the required database tables are created before running the application.
 
 ## How to Run
 
