@@ -1,4 +1,3 @@
-
 # Face Recognition Attendance System
 
 An AI-based attendance management system developed using Python, OpenCV, MySQL, and Tkinter.
@@ -27,7 +26,7 @@ The Face Recognition Attendance System automates student attendance using face r
 - NumPy
 - Pillow
 
-## Project Screenshots
+## Screenshots
 
 ### Main Dashboard
 ![Main Dashboard](screenshots/dashboard.png)
@@ -48,17 +47,47 @@ The Face Recognition Attendance System automates student attendance using face r
 
 1. Clone the repository:
 
-   `git clone https://github.com/nehairfan-AI/Face-Recognition-Attendance-System.git`
+```bash
+git clone https://github.com/nehairfan-AI/Face-Recognition-Attendance-System.git
+```
 
-2. Open the project folder.
+2. Open the project folder:
 
-3. Install the required Python libraries.
+```bash
+cd Face-Recognition-Attendance-System
+```
 
-4. Configure the MySQL database connection.
+3. Create a virtual environment:
 
-5. Run the application:
+```bash
+python -m venv face_env
+```
 
-   `python main.py`
+4. Activate the virtual environment on Windows:
+
+```bash
+face_env\Scripts\activate
+```
+
+5. Install the required libraries:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Database Setup
+
+- Install and configure MySQL.
+- Create the required database.
+- Configure the database connection settings according to your MySQL setup.
+
+## How to Run
+
+Run the main application:
+
+```bash
+python main.py
+```
 
 ## Developer
 
@@ -67,3 +96,7 @@ The Face Recognition Attendance System automates student attendance using face r
 BS Artificial Intelligence
 
 The University of Faisalabad
+
+## License
+
+This project is shared for educational and learning purposes. Please contact the author for permission before redistributing or using it commercially.
